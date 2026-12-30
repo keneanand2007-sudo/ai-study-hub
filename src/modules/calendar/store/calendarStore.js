@@ -5,8 +5,8 @@ function pad(n) {
   return String(n).padStart(2, '0')
 }
 
-function toDateKey(year, month, day) {
-  return year + '-' + pad(month + 1) + '-' + pad(day)
+function emptyDay() {
+  return { study: [], social: [], physical: [], imported: [] }
 }
 
 export const useCalendarStore = create(
@@ -48,7 +48,7 @@ export const useCalendarStore = create(
 
         addTask: function (dateKey, category, text) {
           set(function (state) {
-            var dayTasks = state.tasksByDate[dateKey] || { study: [], social: [], physical: [] }
+            var dayTasks = state.tasksByDate[dateKey] || emptyDay()
             var newTask = { id: 't' + Date.now(), text: text, done: false }
             var updatedDay = Object.assign({}, dayTasks)
             updatedDay[category] = dayTasks[category].concat([newTask])
@@ -73,6 +73,20 @@ export const useCalendarStore = create(
           })
         },
 
+        importTasksFromFile: function (dateKey, taskTexts) {
+          set(function (state) {
+            var dayTasks = state.tasksByDate[dateKey] || emptyDay()
+            var newTasks = taskTexts.map(function (text, index) {
+              return { id: 'imp' + Date.now() + '-' + index, text: text, done: false }
+            })
+            var updatedDay = Object.assign({}, dayTasks)
+            updatedDay.imported = dayTasks.imported.concat(newTasks)
+            var updatedTasks = Object.assign({}, state.tasksByDate)
+            updatedTasks[dateKey] = updatedDay
+            return { tasksByDate: updatedTasks }
+          })
+        },
+
         syncDailyTargets: function (dateKey, templates, completed) {
           set(function (state) {
             var buildCategory = function (cat) {
@@ -80,10 +94,12 @@ export const useCalendarStore = create(
                 return { id: item.id, text: item.text, done: !!completed[cat][item.id] }
               })
             }
+            var existingDay = state.tasksByDate[dateKey] || emptyDay()
             var dayData = {
               study: buildCategory('study'),
               social: buildCategory('social'),
               physical: buildCategory('physical'),
+              imported: existingDay.imported,
             }
             var updatedTasks = Object.assign({}, state.tasksByDate)
             updatedTasks[dateKey] = dayData
@@ -94,7 +110,7 @@ export const useCalendarStore = create(
         getCompletionForDate: function (dateKey) {
           var dayTasks = get().tasksByDate[dateKey]
           if (!dayTasks) return null
-          var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical)
+          var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical, dayTasks.imported)
           if (all.length === 0) return null
           var doneCount = all.filter(function (t) { return t.done }).length
           return doneCount / all.length
@@ -106,10 +122,10 @@ export const useCalendarStore = create(
           var perfectDays = 0
           var trackedDays = 0
           for (var d = 1; d <= daysInMonth; d++) {
-            var key = toDateKey(year, month, d)
+            var key = year + '-' + pad(month + 1) + '-' + pad(d)
             var dayTasks = tasksByDate[key]
             if (!dayTasks) continue
-            var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical)
+            var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical, dayTasks.imported)
             if (all.length === 0) continue
             trackedDays++
             var doneCount = all.filter(function (t) { return t.done }).length
@@ -123,10 +139,10 @@ export const useCalendarStore = create(
           var streak = 0
           var cursor = new Date()
           while (true) {
-            var key = toDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate())
+            var key = cursor.getFullYear() + '-' + pad(cursor.getMonth() + 1) + '-' + pad(cursor.getDate())
             var dayTasks = tasksByDate[key]
             if (!dayTasks) break
-            var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical)
+            var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical, dayTasks.imported)
             if (all.length === 0) break
             var doneCount = all.filter(function (t) { return t.done }).length
             var ratio = doneCount / all.length
@@ -138,6 +154,6 @@ export const useCalendarStore = create(
         },
       }
     },
-    { name: 'ash-calendar-storage-v3' }
+    { name: 'ash-calendar-storage-v4' }
   )
 )

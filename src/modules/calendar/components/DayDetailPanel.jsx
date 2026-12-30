@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
 import { useCalendarStore } from '../store/calendarStore.js'
 import Card from '../../../shared/components/Card.jsx'
 import Button from '../../../shared/components/Button.jsx'
+import DayFileDropzone from './DayFileDropzone.jsx'
 
 var CATEGORIES = [
   { key: 'study', label: 'Study' },
@@ -25,16 +25,16 @@ function DayDetailPanel() {
 
   if (!selectedDate) {
     return (
-      <Card style={{ width: '320px', flexShrink: 0 }}>
+      <Card style={{ width: '340px', flexShrink: 0 }}>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: '13px' }}>
-          Select a date to view or add notes.
+          Select a date to view details, add notes, or import a timetable.
         </p>
       </Card>
     )
   }
 
-  var dayTasks = tasksByDate[selectedDate] || { study: [], social: [], physical: [] }
-  var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical)
+  var dayTasks = tasksByDate[selectedDate] || { study: [], social: [], physical: [], imported: [] }
+  var all = dayTasks.study.concat(dayTasks.social, dayTasks.physical, dayTasks.imported)
   var doneCount = all.filter(function (t) { return t.done }).length
   var percent = all.length > 0 ? Math.round((doneCount / all.length) * 100) : 0
 
@@ -47,19 +47,45 @@ function DayDetailPanel() {
   }
 
   return (
-    <Card style={{ width: '320px', flexShrink: 0 }}>
+    <Card style={{ width: '340px', flexShrink: 0 }}>
       <h3 style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-primary)', fontSize: '14px', marginBottom: 'var(--space-1)' }}>
         {formatReadableDate(selectedDate)}
       </h3>
-      {all.length > 0 && (
+      {all.length > 0 ? (
         <p style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginBottom: 'var(--space-5)' }}>
           {doneCount}/{all.length} completed ({percent}%)
         </p>
-      )}
-      {all.length === 0 && (
+      ) : (
         <p style={{ color: 'var(--color-text-secondary)', fontSize: '12px', marginBottom: 'var(--space-5)' }}>
           No entries yet for this day.
         </p>
+      )}
+
+      <DayFileDropzone dateKey={selectedDate} />
+
+      {dayTasks.imported.length > 0 && (
+        <div style={{ marginBottom: 'var(--space-5)' }}>
+          <p style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', color: 'var(--color-warning)', marginBottom: 'var(--space-2)' }}>
+            Imported Schedule
+          </p>
+          {dayTasks.imported.map(function (task) {
+            return (
+              <div
+                key={task.id}
+                onClick={function () { toggleTask(selectedDate, 'imported', task.id) }}
+                style={{
+                  display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)',
+                  padding: 'var(--space-1) 0', cursor: 'pointer', fontSize: '13px',
+                  color: task.done ? 'var(--color-success)' : 'var(--color-text-primary)',
+                  textDecoration: task.done ? 'line-through' : 'none',
+                }}
+              >
+                <span>{task.done ? '☑' : '☐'}</span>
+                {task.text}
+              </div>
+            )
+          })}
+        </div>
       )}
 
       {CATEGORIES.map(function (cat) {
@@ -104,9 +130,7 @@ function DayDetailPanel() {
                   padding: 'var(--space-2)', outline: 'none',
                 }}
               />
-              <Button variant="ghost" onClick={function () { handleAdd(cat.key) }}>
-                <Plus size={14} />
-              </Button>
+              <Button variant="ghost" onClick={function () { handleAdd(cat.key) }}>+</Button>
             </div>
           </div>
         )

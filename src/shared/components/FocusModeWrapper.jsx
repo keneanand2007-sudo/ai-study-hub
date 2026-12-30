@@ -7,27 +7,18 @@ function FocusModeWrapper({ children }) {
   const toggleFocusMode = useFocusModeStore(function (state) { return state.toggleFocusMode })
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', position: 'relative' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', width: '100%', position: 'relative' }}>
       {!isFocusMode && <Sidebar />}
 
       {isFocusMode && (
         <div
           onClick={toggleFocusMode}
           style={{
-            position: 'fixed',
-            top: 'var(--space-4)',
-            right: 'var(--space-4)',
-            zIndex: 999,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--space-2)',
-            padding: 'var(--space-2) var(--space-4)',
-            borderRadius: 'var(--radius-pill)',
-            background: 'rgba(13, 15, 24, 0.9)',
-            border: '1px solid var(--color-border)',
-            color: 'var(--color-text-secondary)',
-            fontSize: '12px',
-            cursor: 'pointer',
+            position: 'fixed', top: 'var(--space-4)', right: 'var(--space-4)', zIndex: 999,
+            display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
+            padding: 'var(--space-2) var(--space-4)', borderRadius: 'var(--radius-pill)',
+            background: 'rgba(13, 15, 24, 0.9)', border: '1px solid var(--color-border)',
+            color: 'var(--color-text-secondary)', fontSize: '12px', cursor: 'pointer',
           }}
         >
           <X size={14} />
@@ -35,7 +26,7 @@ function FocusModeWrapper({ children }) {
         </div>
       )}
 
-      <div style={{ flex: 1 }}>
+      <div style={{ flex: 1, minWidth: 0, overflowX: 'hidden' }}>
         {children}
       </div>
     </div>

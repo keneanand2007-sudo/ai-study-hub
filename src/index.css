@@ -1,39 +1,23 @@
 @import "tailwindcss";
 
-/* ================================
-   AI Study Hub — Design Tokens
-   Theme: Jarvis / HUD (Sci-Fi)
-   ================================ */
-
 :root {
-  /* Core Backgrounds (Dark - default) */
   --color-background: #05060a;
   --color-surface: #0d0f18;
   --color-surface-hover: #12141f;
-
-  /* Neon Accents */
   --color-primary: #00e5ff;
   --color-primary-glow: rgba(0, 229, 255, 0.35);
   --color-secondary: #7c3aed;
   --color-secondary-glow: rgba(124, 58, 237, 0.35);
-
-  /* Semantic */
   --color-success: #00ff9d;
   --color-warning: #ffb800;
   --color-danger: #ff3b5c;
   --color-danger-glow: rgba(255, 59, 92, 0.35);
   --color-info: #00b8ff;
-
-  /* Text */
   --color-text-primary: #e6f1ff;
   --color-text-secondary: #7d8aa3;
   --color-disabled: #3a3f52;
-
-  /* Borders */
   --color-border: #1e2230;
   --color-border-glow: rgba(0, 229, 255, 0.4);
-
-  /* Spacing (4px grid) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -43,20 +27,14 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
-
-  /* Radius — sharper, geometric feel */
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-pill: 999px;
-
-  /* Motion */
   --motion-fast: 120ms;
   --motion-normal: 200ms;
   --motion-slow: 320ms;
-
-  /* Fonts */
   --font-sans: 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Consolas', 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -85,8 +63,13 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+body {
   font-family: var(--font-sans);
   background: var(--color-background);
   color: var(--color-text-primary);
@@ -105,9 +88,10 @@ body {
 
 #root {
   min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
-/* Utility glow classes we'll reuse everywhere */
 .glow-border {
   border: 1px solid var(--color-border);
   transition: border-color var(--motion-normal) ease, box-shadow var(--motion-normal) ease;
@@ -116,4 +100,30 @@ body {
 .glow-border:hover {
   border-color: var(--color-primary);
   box-shadow: 0 0 12px var(--color-primary-glow);
+}
+
+.hud-grid-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: hud-grid-pulse 6s ease-in-out infinite;
+}
+
+@keyframes hud-grid-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+[data-theme="light"] .hud-grid-bg {
+  background-image:
+    linear-gradient(rgba(0, 150, 200, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 150, 200, 0.04) 1px, transparent 1px);
 }

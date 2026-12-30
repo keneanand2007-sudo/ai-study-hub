@@ -1,66 +1,55 @@
-import { Sun, Moon } from 'lucide-react'
+import { useState } from 'react'
+import { User, Palette, Database, Info } from 'lucide-react'
 import FocusModeWrapper from '../../../shared/components/FocusModeWrapper.jsx'
-import Card from '../../../shared/components/Card.jsx'
-import { useSettingsStore } from '../store/settingsStore.js'
+import AccountTab from '../components/AccountTab.jsx'
+import AppearanceTab from '../components/AppearanceTab.jsx'
+import DataTab from '../components/DataTab.jsx'
+import AboutTab from '../components/AboutTab.jsx'
+
+var TABS = [
+  { id: 'account', label: 'Account', icon: User },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'data', label: 'Data', icon: Database },
+  { id: 'about', label: 'About', icon: Info },
+]
 
 function SettingsPage() {
-  const theme = useSettingsStore(function (state) { return state.theme })
-  const setTheme = useSettingsStore(function (state) { return state.setTheme })
+  const [activeTab, setActiveTab] = useState('account')
 
   return (
     <FocusModeWrapper>
-      <div style={{ padding: 'var(--space-8)', maxWidth: '500px' }}>
+      <div style={{ padding: 'var(--space-8)', maxWidth: '700px' }}>
         <h2 style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-text-primary)', fontSize: '18px', marginBottom: 'var(--space-6)' }}>
           SETTINGS
         </h2>
 
-        <Card>
-          <h3 style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', textTransform: 'uppercase', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
-            Appearance
-          </h3>
+        <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-6)', borderBottom: '1px solid var(--color-border)', flexWrap: 'wrap' }}>
+          {TABS.map(function (tab) {
+            var Icon = tab.icon
+            var active = activeTab === tab.id
+            return (
+              <div
+                key={tab.id}
+                onClick={function () { setActiveTab(tab.id) }}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
+                  padding: 'var(--space-3) var(--space-4)', cursor: 'pointer', fontSize: '13px',
+                  color: active ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                  borderBottom: active ? '2px solid var(--color-primary)' : '2px solid transparent',
+                  marginBottom: '-1px',
+                }}
+              >
+                <Icon size={15} />
+                {tab.label}
+              </div>
+            )
+          })}
+        </div>
 
-          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
-            <div
-              onClick={function () { setTheme('dark') }}
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 'var(--space-2)',
-                padding: 'var(--space-5)',
-                borderRadius: 'var(--radius-md)',
-                cursor: 'pointer',
-                border: theme === 'dark' ? '1px solid var(--color-primary)' : '1px solid var(--color-border)',
-                boxShadow: theme === 'dark' ? '0 0 12px var(--color-primary-glow)' : 'none',
-                color: theme === 'dark' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-              }}
-            >
-              <Moon size={22} />
-              <span style={{ fontSize: '13px' }}>Dark (HUD)</span>
-            </div>
-
-            <div
-              onClick={function () { setTheme('light') }}
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 'var(--space-2)',
-                padding: 'var(--space-5)',
-                borderRadius: 'var(--radius-md)',
-                cursor: 'pointer',
-                border: theme === 'light' ? '1px solid var(--color-primary)' : '1px solid var(--color-border)',
-                boxShadow: theme === 'light' ? '0 0 12px var(--color-primary-glow)' : 'none',
-                color: theme === 'light' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-              }}
-            >
-              <Sun size={22} />
-              <span style={{ fontSize: '13px' }}>Light</span>
-            </div>
-          </div>
-        </Card>
+        {activeTab === 'account' && <AccountTab />}
+        {activeTab === 'appearance' && <AppearanceTab />}
+        {activeTab === 'data' && <DataTab />}
+        {activeTab === 'about' && <AboutTab />}
       </div>
     </FocusModeWrapper>
   )
