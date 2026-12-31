@@ -1,16 +1,31 @@
-# React + Vite
+# AI Study Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Student study workspace with notes & PDF viewer, study calendar, progress analytics, focus mode, and customizable settings — built with React and Vite.
 
-Currently, two official plugins are available:
+## Links
+- **Repository:** [github.com/keneanand2007-sudo/ai-study-hub](https://github.com/keneanand2007-sudo/ai-study-hub)
+- **Live App:** Check the Vercel deployment link pinned in the repository **About** section.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
+- **Notes & PDF Viewer:** Keep study notes and reference PDFs in one workspace.
+- **Study Calendar:** Organize schedules, sessions, and deadlines.
+- **Progress Analytics:** Track study consistency and subject-level progress.
+- **Focus Mode:** Distraction-free interface for deep study sessions.
+- **Customizable Settings:** Tailor the workspace to your study preferences.
 
-## React Compiler
+## Tech Stack
+- **Languages:** JavaScript (97.2%), CSS (2.5%), HTML (0.3%)
+- **Framework & Build:** React, Vite
+- **Styling:** Tailwind CSS
+- **Deployment:** Vercel (with `vercel.json` SPA rewrite for client-side routing)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Project Structure
+```text
+ai-study-hub/
+├── public/
+├── src/
+├── index.html
+├── package.json
+├── vercel.json
+├── vite.config.js
+└── eslint.config.js
